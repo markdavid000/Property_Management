@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
 
-import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import "../lib/openzeppelin-contracts/contracts/interfaces/IERC20.sol";
+
+error NOT_PROPERTY_OWNER();
+error PROPERTY_DOES_NOT_EXIST();
 
 contract PropertyManagement {
 
@@ -19,7 +22,6 @@ contract PropertyManagement {
         string name;
         string location;
         string description;
-        uint256 size;
         uint256 price;
         bool isForSale;
         bool exists;
@@ -45,15 +47,16 @@ contract PropertyManagement {
     );
 
     modifier propertyExists(uint256 _id) {
-        require(properties[_id].exists, "PROPERTY DOES NOT EXIST");
+        if(!properties[_id].exists) {
+            revert PROPERTY_DOES_NOT_EXIST();
+        }
         _;
     }
 
     modifier onlyCreator(uint256 _id) {
-        require(
-            properties[_id].owner == msg.sender,
-            "NOT PROPERTY CREATOR"
-        );
+        if(properties[_id].owner != msg.sender) {
+            revert NOT_PROPERTY_OWNER();
+        }
         _;
     }
 
@@ -61,7 +64,6 @@ contract PropertyManagement {
         string memory _name,
         string memory _location,
         string memory _description,
-        uint256 _size,
         uint256 _price,
         bool _isForSale
     ) external {
@@ -74,7 +76,6 @@ contract PropertyManagement {
             name: _name,
             location: _location,
             description: _description,
-            size: _size,
             price: _price,
             isForSale: _isForSale,
             exists: true
